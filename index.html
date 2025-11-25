@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placar Profissional de Vôlei</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS: O Novo Visual --- */
+        
+        :root {
+            --cor-fundo: #1a1a2e;
+            --cor-time-a: #00d2d3; /* Ciano Neon */
+            --cor-time-b: #ff6b6b; /* Vermelho Neon */
+            --bg-placar: #16213e;
+            --sombra-neon: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        body {
+            font-family: 'Orbitron', sans-serif; /* Fonte digital */
+            background: radial-gradient(circle, #1a1a2e 0%, #000000 100%); /* Degradê radial */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            margin-bottom: 40px;
+            border-bottom: 2px solid #fff;
+            padding-bottom: 10px;
+        }
+
+        .placar-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* Cartão do Time */
+        .time {
+            background-color: var(--bg-placar);
+            padding: 30px;
+            border-radius: 20px;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); /* Sombra 3D */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 5px solid #555;
+            transition: transform 0.2s;
+        }
+
+        .time:hover {
+            transform: translateY(-5px); /* Leve movimento ao passar o mouse */
+        }
+
+        /* Cores específicas das bordas superiores */
+        .time-a { border-top-color: var(--cor-time-a); }
+        .time-b { border-top-color: var(--cor-time-b); }
+
+        input.nome-time {
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(255,255,255,0.3);
+        }
+
+        input.nome-time:focus { outline: none; border-bottom: 1px solid #555; }
+
+        .painel-pontos {
+            background-color: #000;
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8); /* Sombra interna para parecer tela */
+            position: relative;
+        }
+
+        .pontos {
+            font-size: 120px;
+            margin: 0;
+            line-height: 1;
+        }
+
+        /* Efeito Neon nos números */
+        #pontosA { color: var(--cor-time-a); text-shadow: 0 0 20px var(--cor-time-a); }
+        #pontosB { color: var(--cor-time-b); text-shadow: 0 0 20px var(--cor-time-b); }
+
+        .sets {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .sets span {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Botões Modernos */
+        .controles {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: 'Arial', sans-serif; /* Fonte simples para botões */
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            width: 60px;
+            font-size: 20px;
+            transition: filter 0.2s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:hover { filter: brightness(1.2); }
+
+        .btn-add { background-color: #2ecc71; color: #003b1f; width: 80px;}
+        .btn-sub { background-color: #e74c3c; color: #420803; }
+        
+        .btn-set { 
+            background-color: white; 
+            color: black; 
+            width: 100%; 
+            margin-top: 20px;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .btn-reset {
+            margin-top: 50px;
+            background-color: transparent;
+            border: 2px solid #555;
+            color: #777;
+            padding: 10px 30px;
+            width: auto;
+            font-size: 14px;
+        }
+        
+        .btn-reset:hover {
+            border-color: white;
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Placar Oficial</h1>
+
+    <div class="placar-container">
+        <div class="time time-a">
+            <input type="text" class="nome-time" value="MANDANTE">
+            
+            <div class="painel-pontos">
+                <div class="sets">Sets: <span id="setsA">0</span></div>
+                <div class="pontos" id="pontosA">00</div>
+            </div>
+
+            <div class="controles">
+                <button class="btn-sub" onclick="mudarPontos('A', -1)">-</button>
+                <button class="btn-add" onclick="mudarPontos('A', 1)">+</button>
+            </div>
+            <button class="btn-set" onclick="mudarSet('A')">Venceu Set</button>
+        </div>
+
+        <div class="time time-b">
+            <input type="text" class="nome-time" value="VISITANTE">
+            
+            <div class="painel-pontos">
+                <div class="sets">Sets: <span id="setsB">0</span></div>
+                <div class="pontos" id="pontosB">00</div>
+            </div>
+
+            <div class="controles">
+                <button class="btn-sub" onclick="mudarPontos('B', -1)">-</button>
+                <button class="btn-add" onclick="mudarPontos('B', 1)">+</button>
+            </div>
+            <button class="btn-set" onclick="mudarSet('B')">Venceu Set</button>
+        </div>
+    </div>
+
+    <button class="btn-reset" onclick="zerarTudo()">ZERAR PARTIDA</button>
+
+    <script>
+        // --- JavaScript (Mantemos a lógica e o som) ---
+
+        let pontosA = 0;
+        let pontosB = 0;
+        let setsA = 0;
+        let setsB = 0;
+
+        const somApito = new Audio('apito.mp3');
+
+        function atualizarTela() {
+            // Adicionamos um zero à esquerda se for menor que 10 (ex: 09) para ficar bonito
+            document.getElementById('pontosA').innerText = pontosA < 10 ? "0" + pontosA : pontosA;
+            document.getElementById('pontosB').innerText = pontosB < 10 ? "0" + pontosB : pontosB;
+            document.getElementById('setsA').innerText = setsA;
+            document.getElementById('setsB').innerText = setsB;
+        }
+
+        function mudarPontos(time, quantidade) {
+            if (time === 'A') {
+                pontosA += quantidade;
+                if (pontosA < 0) pontosA = 0;
+            } else {
+                pontosB += quantidade;
+                if (pontosB < 0) pontosB = 0;
+            }
+            atualizarTela();
+        }
+
+        function mudarSet(time) {
+            if(!confirm("Confirmar vitória do set?")) return;
+
+            somApito.currentTime = 0; 
+            somApito.play().catch(e => console.log("Sem áudio"));
+
+            if (time === 'A') {
+                setsA += 1;
+            } else {
+                setsB += 1;
+            }
+            
+            pontosA = 0;
+            pontosB = 0;
+            atualizarTela();
+        }
+
+        function zerarTudo() {
+            if(!confirm("Reiniciar partida inteira?")) return;
+            pontosA = 0; pontosB = 0; setsA = 0; setsB = 0;
+            atualizarTela();
+        }
+        
+        // Inicializa com zeros formatados
+        atualizarTela();
+
+    </script>
+</body>
+</html>
